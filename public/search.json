@@ -340,6 +340,18 @@
     "date": "2014-11-29 15:10:00"
   },
   {
+    "title": "Comentarios en Astro con Giscus y GitHub Discussions",
+    "slug": "comentarios-con-giscus-en-astro",
+    "description": "Cómo añadir un sistema de comentarios gratuito, sin anuncios y con sincronización de tema a un blog estático en Astro usando Giscus y GitHub Discussions.",
+    "categories": [
+      "astro",
+      "javascript"
+    ],
+    "date": "2026-07-01 00:00:00",
+    "image": "../../assets/images/comentarios-con-giscus-en-astro.svg",
+    "image_alt": "Esquema de integración de Giscus en Astro con sincronización de tema"
+  },
+  {
     "title": "Comparación de imágenes con clip-path y javascript",
     "slug": "comparacion-de-imagenes-con-clip-path-y-javascript",
     "published": true,
@@ -360,10 +372,7 @@
     "date": "2026-02-01 12:00:00",
     "categories": [
       "astro",
-      "webgl",
-      "threejs",
-      "typescript",
-      "view-transitions"
+      "webgl"
     ],
     "image": "../../assets/images/componente-astro-particle-image-viewer.svg",
     "image_alt": "Ilustración del componente Astro Particle Image Viewer mostrando partículas dispersándose desde una imagen y recomponiéndose en otra, con badges de Astro, Three.js, WebGL y TypeScript"
@@ -815,9 +824,7 @@
     "description": "Aplicación nodejs para maquetación de emails con frameworks MJML y grapesjs y envío de emails de pruebas con nodemailer y configuración SMTP",
     "categories": [
       "nodejs",
-      "pug",
-      "mjml",
-      "grapesjs"
+      "pug"
     ],
     "date": "2021-03-20 15:10:00",
     "image": "../../assets/images/open-to-work-app.jpg",
@@ -850,8 +857,7 @@
     "description": "Aprende a crear Skeleton Screens (pantallas de carga) ligeras y reutilizables usando únicamente CSS y el selector :empty. Mejora la UX y el CLS de tu web.",
     "categories": [
       "css",
-      "pildoritas",
-      "ux"
+      "pildoritas"
     ],
     "date": "2022-01-19 09:10:00",
     "image": "../../assets/images/placeholder-css-empty.jpg",
@@ -1014,8 +1020,7 @@
     "categories": [
       "javascript",
       "html",
-      "css",
-      "web-components"
+      "css"
     ],
     "date": "2022-01-11 19:30:00",
     "image": "../../assets/images/tab-web-component-con-slots.png",
@@ -1087,7 +1092,6 @@
       "javascript",
       "html",
       "css",
-      "web-components",
       "canvas"
     ],
     "date": "2022-01-19 17:40:00",
@@ -1102,8 +1106,7 @@
     "categories": [
       "javascript",
       "html",
-      "css",
-      "web-components"
+      "css"
     ],
     "date": "2022-01-02 13:30:00",
     "image": "../../assets/images/webcomponent-para-tooltip-notification.png",
