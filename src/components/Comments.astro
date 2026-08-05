@@ -8,31 +8,39 @@
 
 <script is:inline>
   (function () {
-    if (window.__giscusInit) return;
-    window.__giscusInit = true;
-
     const ORIGIN = 'https://giscus.app';
 
     const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
 
+    // Estado por página: se reinicia en cada navegación con View Transitions
+    let observer = null;
+    let themeSynced = false;
+
     const getTheme = () => {
-      var isDark = document.documentElement.dataset.theme === 'dark' || darkMQ.matches;
+      // theme-init.js / applyTheme() siempre escriben data-theme; el matchMedia
+      // sólo actúa de fallback si aún no se ha aplicado ninguno.
+      const explicit = document.documentElement.dataset.theme;
+      const isDark = explicit ? explicit === 'dark' : darkMQ.matches;
       return isDark ? 'dark_dimmed' : 'light';
     };
 
     const sendTheme = (theme) => {
-      var iframe = document.querySelector('iframe.giscus-frame');
-      if (iframe) {
+      const iframe = document.querySelector('iframe.giscus-frame');
+      if (iframe && iframe.contentWindow) {
         iframe.contentWindow.postMessage({ giscus: { setConfig: { theme } } }, ORIGIN);
       }
     };
 
-    const loadGiscus = () => {
-      if (document.querySelector('iframe.giscus-frame')) return;
+    const loadGiscus = (container) => {
+      if (container.querySelector('iframe.giscus-frame')) return;
+      if (container.querySelector('script[data-giscus-client]')) return;
+
       const script = document.createElement('script');
       script.src = ORIGIN + '/client.js';
       script.async = true;
       script.crossOrigin = 'anonymous';
+      script.setAttribute('data-giscus-client', '');
+
       const attrs = {
         'data-repo': 'ivanalbizu/ivanastro',
         'data-repo-id': 'R_kgDOPzA98g',
@@ -47,37 +55,64 @@
         'data-lang': 'es',
       };
       Object.entries(attrs).forEach(([k, v]) => script.setAttribute(k, v));
-      document.head.appendChild(script);
+
+      // Dentro del contenedor, no en <head>: así Giscus inserta el iframe donde
+      // toca y el swap de View Transitions se lleva script + iframe de golpe.
+      container.appendChild(script);
     };
 
-    // Sync de tema cuando Giscus envía su primer mensaje (iframe listo)
-    window.addEventListener('message', function onReady(e) {
-      if (e.origin !== ORIGIN) return;
-      sendTheme(getTheme());
-      window.removeEventListener('message', onReady);
-    });
+    // Se ejecuta en la carga inicial y después de cada navegación
+    const setup = () => {
+      if (observer) {
+        observer.disconnect();
+        observer = null;
+      }
+      themeSynced = false;
 
-    // Lazy load al acercarse al viewport
-    const section = document.getElementById('comments');
-    if (section) {
-      new IntersectionObserver(function (entries, obs) {
-        if (entries[0].isIntersecting) {
-          loadGiscus();
+      const section = document.getElementById('comments');
+      const container = section && section.querySelector('.giscus');
+      if (!container) return; // página sin comentarios
+
+      // Lazy load al acercarse al viewport
+      observer = new IntersectionObserver(
+        function (entries, obs) {
+          if (!entries[0].isIntersecting) return;
           obs.disconnect();
-        }
-      }, { rootMargin: '200px' }).observe(section);
+          observer = null;
+          loadGiscus(container);
+        },
+        { rootMargin: '200px' },
+      );
+      observer.observe(section);
+    };
+
+    // Los listeners globales viven en window/document, que sobreviven al swap:
+    // se registran una sola vez por sesión.
+    if (!window.__giscusInit) {
+      window.__giscusInit = true;
+
+      // Sync de tema cuando Giscus envía su primer mensaje (iframe listo)
+      window.addEventListener('message', function (e) {
+        if (e.origin !== ORIGIN || themeSynced) return;
+        themeSynced = true;
+        sendTheme(getTheme());
+      });
+
+      // Toggle manual del sitio
+      window.addEventListener('theme-changed', function (e) {
+        sendTheme(e.detail.isDark ? 'dark_dimmed' : 'light');
+      });
+
+      // Cambio de preferencia del sistema operativo
+      darkMQ.addEventListener('change', function () {
+        sendTheme(getTheme());
+      });
+
+      // Con ClientRouter este evento dispara en la carga inicial y tras cada
+      // navegación; sin él, el setup() de abajo cubre la carga inicial.
+      document.addEventListener('astro:page-load', setup);
+      setup();
     }
-
-    // Toggle manual del sitio
-    window.addEventListener('theme-changed', function (e) {
-      sendTheme(e.detail.isDark ? 'dark_dimmed' : 'light');
-    });
-
-    // Cambio de preferencia del sistema operativo
-    darkMQ.addEventListener('change', function () {
-      sendTheme(getTheme());
-    });
-
   })();
 </script>
 
