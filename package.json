@@ -15,7 +15,8 @@
     "test:features": "playwright test",
     "matter": "node .scripts/matter.cjs",
     "tokens:build": "cobalt build",
-    "tokens:watch": "cobalt build --watch"
+    "tokens:watch": "cobalt build --watch",
+    "linkedin:card": "node .scripts/linkedin-card/render.cjs"
   },
   "author": "@ivanalbizu",
   "license": "MIT",

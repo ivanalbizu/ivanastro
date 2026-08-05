@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      /*FONTS*/
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      html, body {
+        width: 1200px;
+        height: 1200px;
+        overflow: hidden;
+      }
+
+      body {
+        font-family: "Atkinson", system-ui, sans-serif;
+        color: #e6edf3;
+        background:
+          linear-gradient(135deg, #0d1117 0%, #161b22 50%, #0d1117 100%);
+        position: relative;
+      }
+
+      /* Rejilla de fondo, igual que la imagen de la entrada */
+      .grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, #30363d 1px, transparent 1px),
+          linear-gradient(to bottom, #30363d 1px, transparent 1px);
+        background-size: 60px 60px;
+        opacity: 0.35;
+      }
+
+      .glow {
+        position: absolute;
+        width: 700px;
+        height: 700px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(162, 0, 0, 0.28) 0%, transparent 68%);
+        top: -220px;
+        right: -180px;
+      }
+
+      .wrap {
+        position: relative;
+        height: 100%;
+        padding: 76px 72px 64px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* ---------- Cabecera ---------- */
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-size: 25px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #8b949e;
+      }
+      .eyebrow::before {
+        content: "";
+        width: 60px;
+        height: 6px;
+        border-radius: 3px;
+        background: linear-gradient(90deg, #a20000, #cc2222);
+      }
+
+      h1 {
+        margin-top: 34px;
+        font-size: 90px;
+        font-weight: 700;
+        line-height: 1.06;
+        letter-spacing: -0.015em;
+      }
+      h1 .accent { color: #ff5d01; }
+
+      .lede {
+        margin-top: 34px;
+        font-size: 39px;
+        line-height: 1.38;
+        color: #c9d1d9;
+        max-width: 1010px;
+      }
+      .lede b {
+        color: #ffffff;
+        font-weight: 700;
+        border-bottom: 4px solid #a20000;
+        padding-bottom: 2px;
+      }
+
+      /* ---------- Tarjetas de código ---------- */
+      .cards {
+        margin-top: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 26px;
+      }
+
+      .card {
+        border: 2px solid #30363d;
+        border-radius: 18px;
+        background: #161b22;
+        overflow: hidden;
+      }
+      .card.ko { border-color: rgba(248, 81, 73, 0.45); }
+      .card.ok { border-color: rgba(63, 185, 80, 0.5); }
+
+      .card-head {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 28px;
+        background: #21262d;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+      .card.ko .card-head { color: #f85149; }
+      .card.ok .card-head { color: #3fb950; }
+      .card-head .tag {
+        margin-left: auto;
+        font-size: 22px;
+        font-weight: 400;
+        color: #8b949e;
+        letter-spacing: 0;
+      }
+
+      .sigil {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: 700;
+        flex: none;
+      }
+      .card.ko .sigil { background: rgba(248, 81, 73, 0.16); }
+      .card.ok .sigil { background: rgba(63, 185, 80, 0.16); }
+
+      pre {
+        padding: 24px 28px 28px;
+        font-family: "AtkinsonMono", ui-monospace, monospace;
+        font-size: 29px;
+        line-height: 1.5;
+        color: #c9d1d9;
+        white-space: pre;
+      }
+      .fn { color: #d2a8ff; }
+      .str { color: #a5d6ff; }
+      .kw { color: #ff7b72; }
+      .dim { color: #6e7681; }
+
+      /* ---------- Pie ---------- */
+      footer {
+        margin-top: 44px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .chip {
+        padding: 12px 26px;
+        border-radius: 999px;
+        font-size: 25px;
+        font-weight: 700;
+        color: #fff;
+      }
+      .chip.astro { background: #ff5d01; }
+      .chip.giscus { background: #1f6feb; }
+      .chip.vt { background: #6e40c9; }
+
+      .site {
+        margin-left: auto;
+        font-size: 30px;
+        font-weight: 700;
+        color: #8b949e;
+      }
+      .site span { color: #a20000; }
+    </style>
+  </head>
+  <body>
+    <div class="grid"></div>
+    <div class="glow"></div>
+
+    <div class="wrap">
+      <div class="eyebrow">Astro · View Transitions</div>
+
+      <h1>Comentarios con Giscus<br />en <span class="accent">Astro</span></h1>
+
+      <p class="lede">
+        Funcionaban al recargar y fallaban al navegar.
+        La causa: <b>con ClientRouter, el script solo se ejecuta una vez</b>.
+      </p>
+
+      <div class="cards">
+        <div class="card ko">
+          <div class="card-head">
+            <div class="sigil">✕</div>
+            Se monta al evaluar el script
+            <div class="tag">una vez por sesión</div>
+          </div>
+          <pre><span class="kw">new</span> <span class="fn">IntersectionObserver</span>(…).<span class="fn">observe</span>(section)
+document.head.<span class="fn">appendChild</span>(script)</pre>
+        </div>
+
+        <div class="card ok">
+          <div class="card-head">
+            <div class="sigil">✓</div>
+            Se monta en cada navegación
+            <div class="tag">y en la carga inicial</div>
+          </div>
+          <pre>document.<span class="fn">addEventListener</span>(<span class="str">'astro:page-load'</span>, setup)
+container.<span class="fn">appendChild</span>(script)</pre>
+        </div>
+      </div>
+
+      <footer>
+        <div class="chip astro">Astro</div>
+        <div class="chip giscus">Giscus</div>
+        <div class="chip vt">View Transitions</div>
+        <div class="site">ivanalbizu<span>.eu</span></div>
+      </footer>
+    </div>
+  </body>
+</html>
