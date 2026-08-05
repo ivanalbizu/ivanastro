@@ -1,0 +1,36 @@
+name: Newsletter — nueva entrada
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/content/blog/**'
+
+jobs:
+  send-newsletter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Detectar entradas nuevas
+        id: detect
+        run: |
+          FILES=$(git diff --name-only --diff-filter=A HEAD~1 HEAD -- \
+            'src/content/blog/*.md' \
+            'src/content/blog/*.mdx')
+          echo "files<<EOF" >> "$GITHUB_OUTPUT"
+          echo "$FILES"    >> "$GITHUB_OUTPUT"
+          echo "EOF"       >> "$GITHUB_OUTPUT"
+
+      - name: Enviar newsletter
+        if: steps.detect.outputs.files != ''
+        env:
+          MJ_API_KEY:     ${{ secrets.MAILJET_API_KEY }}
+          MJ_API_SECRET:  ${{ secrets.MAILJET_API_SECRET }}
+          MJ_LIST_ID:     ${{ secrets.MAILJET_LIST_ID }}
+          MJ_SENDER:      ${{ secrets.MAILJET_SENDER_EMAIL }}
+          MJ_SENDER_NAME: ${{ secrets.MAILJET_SENDER_NAME }}
+          NEW_FILES:      ${{ steps.detect.outputs.files }}
+        run: node .github/scripts/send-newsletter.js

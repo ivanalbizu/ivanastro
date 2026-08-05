@@ -1,0 +1,188 @@
+---
+---
+
+<section class="subscribe" aria-labelledby="subscribe-heading">
+  <h2 class="subscribe-title" id="subscribe-heading">Newsletter</h2>
+  <p class="subscribe-desc">Recibe las nuevas entradas en tu bandeja de entrada.</p>
+  <form class="subscribe-form" id="subscribe-form" novalidate>
+    <label for="subscribe-email" class="subscribe-label">Email</label>
+    <div class="subscribe-row">
+      <input
+        id="subscribe-email"
+        type="email"
+        name="email"
+        class="subscribe-input"
+        placeholder="tu@email.com"
+        autocomplete="email"
+        required
+        aria-describedby="subscribe-status"
+      />
+      <button type="submit" class="subscribe-btn">Suscribir</button>
+    </div>
+    <p
+      id="subscribe-status"
+      class="subscribe-status"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    ></p>
+  </form>
+</section>
+
+<script is:inline>
+  (function () {
+    var form = document.getElementById('subscribe-form');
+    if (!form || form.dataset.init) return;
+    form.dataset.init = '1';
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      var input  = document.getElementById('subscribe-email');
+      var status = document.getElementById('subscribe-status');
+      var btn    = form.querySelector('.subscribe-btn');
+
+      status.className = 'subscribe-status';
+      status.textContent = '';
+
+      var email = input.value.trim();
+      if (!email) {
+        status.className = 'subscribe-status is-error';
+        status.textContent = 'Introduce tu email.';
+        input.focus();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Enviando…';
+
+      try {
+        var res  = await fetch('/subscribe.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email }),
+        });
+        var data = await res.json();
+        if (res.ok && data.ok) {
+          status.className = 'subscribe-status is-success';
+          status.textContent = data.message;
+          input.value = '';
+        } else {
+          throw new Error(data.error || 'Error al suscribir');
+        }
+      } catch (err) {
+        status.className = 'subscribe-status is-error';
+        status.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Suscribir';
+      }
+    });
+  })();
+</script>
+
+<style lang="scss">
+  .subscribe {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .subscribe-title {
+    font-family: var(--typography-font-family-primary);
+    font-size: var(--typography-font-size-paragraph-1);
+    font-weight: var(--typography-font-weight-bold);
+    color: var(--color-brand-primary);
+    text-transform: uppercase;
+    letter-spacing: var(--typography-letter-spacing-md);
+    border-bottom: var(--border-width-md) solid var(--color-brand-primary);
+    padding-bottom: var(--space-xxxs);
+    margin-block-end: var(--space-xs);
+  }
+
+  .subscribe-desc {
+    font-size: var(--typography-font-size-paragraph-4);
+    color: var(--color-text-muted);
+    line-height: var(--typography-line-height-md);
+  }
+
+  .subscribe-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .subscribe-label {
+    font-size: var(--typography-font-size-paragraph-5);
+    font-weight: var(--typography-font-weight-bold);
+    color: var(--color-text-default);
+    text-transform: uppercase;
+    letter-spacing: var(--typography-letter-spacing-sm);
+  }
+
+  .subscribe-row {
+    display: flex;
+    gap: var(--space-xxxs);
+  }
+
+  .subscribe-input {
+    flex: 1;
+    min-width: 0;
+    padding: var(--space-xxs) var(--space-xs);
+    font-family: var(--typography-font-family-body);
+    font-size: var(--typography-font-size-paragraph-4);
+    color: var(--color-text-default);
+    background-color: var(--color-surface-page);
+    border: var(--border-width-sm) solid var(--color-border-default);
+    border-radius: var(--border-radius-sm);
+    transition: border-color var(--transition-duration-fast) var(--transition-easing-default);
+
+    &::placeholder {
+      color: var(--color-text-muted);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: var(--color-brand-primary);
+    }
+  }
+
+  .subscribe-btn {
+    flex-shrink: 0;
+    padding: var(--space-xxs) var(--space-sm);
+    font-family: var(--typography-font-family-primary);
+    font-size: var(--typography-font-size-paragraph-5);
+    font-weight: var(--typography-font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: var(--typography-letter-spacing-sm);
+    color: var(--color-neutral-0);
+    background-color: var(--color-brand-primary);
+    border: none;
+    border-radius: var(--border-radius-sm);
+    cursor: pointer;
+    transition: background-color var(--transition-duration-fast) var(--transition-easing-default);
+    min-height: 44px;
+
+    &:hover:not(:disabled) {
+      background-color: var(--color-brand-primary-hover);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  .subscribe-status {
+    font-size: var(--typography-font-size-paragraph-5);
+    min-height: 1.2em;
+
+    &.is-success {
+      color: var(--color-feedback-success, #238636);
+    }
+
+    &.is-error {
+      color: var(--color-feedback-error, #da3633);
+    }
+  }
+</style>
