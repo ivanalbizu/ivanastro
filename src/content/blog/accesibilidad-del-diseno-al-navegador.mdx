@@ -34,7 +34,7 @@ Son cuatro pasos:
 3. **Comparación.** Un programa cruza las dos cosas. Cada comprobación cumple, falla, no aplica, queda sin datos o pide juicio.
 4. **Informe.** Claude junta los fallos que tienen la misma causa, les pone severidad y juzga lo que el programa no puede decidir.
 
-Esta es parte de la intención de un diálogo:
+Esta es parte de la intención de un diálogo, pasada a YAML:
 
 ```yaml
 component: Dialog
@@ -116,7 +116,7 @@ Encontró **tres de los cuatro**. El que se le escapó era un botón que no most
 
 ## Cómo probarlo
 
-Para repetir la comparación solo necesitas Node 26. No hace falta Figma, porque la intención exportada está en el repositorio, ni Claude, que solo hace el informe. Tampoco instalar SDS: el programa puede leer su Storybook público. Lo he probado en Linux:
+Para repetir la comparación solo necesitas Node 26; los comandos descargan también Chromium. No hace falta Figma, porque la intención exportada está en el repositorio, ni Claude, que solo hace el informe. Tampoco instalar SDS: el programa puede leer su Storybook público. Lo he probado en Linux:
 
 ```bash
 git clone https://github.com/ivanalbizu/a11y-intent-diff.git
