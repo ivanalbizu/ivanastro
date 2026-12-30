@@ -73,6 +73,7 @@ src/
 │   ├── deSlugify.ts
 │   ├── generateBreadcrumbs.ts
 │   ├── reading-time.ts
+│   ├── rehype-new-tab-links.mjs  # Aviso para lectores en enlaces target="_blank" del blog
 │   └── table-of-contents.ts
 ├── assets/                    # Imágenes y JS de las entradas
 └── config.ts                  # Config del sitio (título, autor, social, pageSize)
