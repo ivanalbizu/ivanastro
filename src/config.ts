@@ -40,11 +40,6 @@ export const config: SiteConfig = {
       label: "Linkedin",
       name: "linkedin",
       href: "https://www.linkedin.com/in/ivanalbizu",
-    },
-    {
-      label: "Twitter",
-      name: "twitter",
-      href: "https://x.com/ivan_albizu"
     }
   ],
   siteUrl: "https://ivanalbizu.eu/",

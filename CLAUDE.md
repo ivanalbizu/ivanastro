@@ -104,7 +104,7 @@ Definido en [src/content/config.ts](src/content/config.ts). Campos:
 | `image`       | image()             | no        | usa el helper de Astro |
 
 ## Configuración del sitio
-[src/config.ts](src/config.ts) centraliza título, descripción, autor, `siteUrl`, `pageSize` y enlaces sociales. Redes configuradas hoy: **GitHub, Codepen, LinkedIn, Twitter/X**.
+[src/config.ts](src/config.ts) centraliza título, descripción, autor, `siteUrl`, `pageSize` y enlaces sociales. Redes configuradas hoy: **GitHub, Codepen, LinkedIn**.
 
 URL final y base path se controlan vía env en [astro.config.mjs](astro.config.mjs):
 - `SITE` (default `https://ivanalbizu.eu`)
