@@ -262,8 +262,8 @@ const pathSegment = pathname.slice(1).replace(/\/$/, "");
   .header-content {
     max-width: var(--max-width-default);
     margin-inline: auto;
-    display: grid;
-    grid-template-columns: auto auto 1fr;
+    display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: var(--space-sm);
@@ -299,7 +299,6 @@ const pathSegment = pathname.slice(1).replace(/\/$/, "");
     display: flex;
     align-items: center;
     gap: var(--space-xxs);
-    justify-self: end;
   }
 
   .search-overlay {
@@ -423,6 +422,17 @@ const pathSegment = pathname.slice(1).replace(/\/$/, "");
   }
 
   @media (max-width: 767.98px) {
+    // Si los iconos no caben junto al nombre, bajan a una segunda fila.
+    .header-content {
+      gap: 0 var(--space-xs);
+    }
+    .site-title {
+      display: flex;
+      flex: 1;
+    }
+    .header-controls {
+      margin-inline-start: auto;
+    }
     .main-navigation {
       position: fixed;
       top: 0;
@@ -494,12 +504,6 @@ const pathSegment = pathname.slice(1).replace(/\/$/, "");
         text-decoration-color: revert;
         background-color: transparent;
       }
-    }
-    .header-content {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-sm);
-      padding: 0 var(--space-semantic-padding);
     }
     .mobile-only {
       display: none !important;
