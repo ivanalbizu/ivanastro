@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
+import rehypeNewTabLinks from './src/utils/rehype-new-tab-links.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -12,6 +13,7 @@ export default defineConfig({
   base: process.env.BASE_PATH || undefined,
   integrations: [mdx(), sitemap()],
   markdown: {
+    rehypePlugins: [rehypeNewTabLinks],
     shikiConfig: {
       theme: 'github-dark',
       wrap: true,

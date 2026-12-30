@@ -14,6 +14,7 @@ const blog = defineCollection({
       tags: z.array(z.string()).default([]),
       author: z.string().default('Anonymous'),
       image: image().optional(),
+      image_alt: z.string().optional(),
     }),
 });
 
