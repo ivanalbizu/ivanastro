@@ -1,0 +1,141 @@
+---
+title: "¿Llega al navegador la accesibilidad que pide el diseño?"
+slug: "accesibilidad-del-diseno-al-navegador"
+description: "a11y-intent-diff compara la accesibilidad que se anota en Figma con la que un componente expone en un navegador real. Qué busca, cómo funciona, qué herramientas usa y cómo probarlo."
+categories:
+  - accesibilidad
+  - javascript
+date: '2026-12-30 12:00:00'
+image: ../../assets/images/accesibilidad-del-diseno-al-navegador.svg
+image_alt: "Dos paneles con el nombre de un diálogo. En el diseño es «Refund» y en el navegador, «Open Dialog». Entre los dos, el signo «distinto»"
+---
+
+import { Picture } from 'astro:assets';
+import dialogImage from '../../assets/images/blog/accesibilidad-del-diseno-al-navegador/dialogo-sds.png';
+
+Un diseño puede decir cómo se llama un diálogo para un lector de pantalla, en qué orden se recorre con el tabulador o qué nivel tiene su título. ¿Quién comprueba después que eso ha llegado al navegador?
+
+[a11y-intent-diff](https://github.com/ivanalbizu/a11y-intent-diff) hace esa comprobación: lee la accesibilidad anotada en Figma, abre el componente en un navegador real y dice en qué no coinciden. En este artículo explico qué busca, cómo funciona y para qué está cada herramienta.
+
+## Qué busca el proyecto
+
+[axe](https://github.com/dequelabs/axe-core) es el motor que usan Lighthouse y el addon de accesibilidad de Storybook. Comprueba, por ejemplo, que un diálogo tenga **nombre accesible**, el que usa un lector de pantalla para identificarlo.
+
+Lo que axe no puede saber es **qué nombre se quería**. Si el diseño pide «Refund» (reembolso) y el diálogo se llama «Open Dialog», la regla pasa, porque hay un nombre. Tampoco sabe en qué orden se quería mover el foco.
+
+No es un defecto de axe: una regla general no conoce tu diseño. El proyecto busca cubrir ese hueco: compara la **intención** (lo que pide el diseño) con la **realidad** (lo que el componente expone).
+
+## De la anotación al informe
+
+Son cuatro pasos:
+
+1. **Intención.** La accesibilidad se anota en Figma y un plugin propio, que solo lee, la exporta a un JSON.
+2. **Realidad.** Un navegador abre el componente en Storybook y lee su **árbol de accesibilidad**, que es lo que reciben los lectores de pantalla. Después prueba teclas y clics: si Escape lo cierra, por dónde pasa el foco y si se ve.
+3. **Comparación.** Un programa cruza las dos cosas. Cada comprobación cumple, falla, no aplica, queda sin datos o pide juicio.
+4. **Informe.** Claude junta los fallos que tienen la misma causa, les pone severidad y juzga lo que el programa no puede decidir.
+
+Esta es parte de la intención de un diálogo:
+
+```yaml
+component: Dialog
+rules:
+  name.from: title
+  focus.trap: true
+  focus.return: trigger
+instance:
+  story: sds-primitives-dialog--story-dialog
+  values:
+    name: Refund
+    focusOrder:
+      - Amount
+      - Refund
+      - Cancel
+      - Icon Button
+```
+
+Las **reglas** valen para cualquier diálogo: su nombre sale del título, el foco no se escapa y, al cerrarlo, vuelve al botón que lo abrió. Los **valores** son solo de este: cómo se llama y en qué orden se recorre.
+
+## Las herramientas y para qué está cada una
+
+| Herramienta | Para qué está |
+|---|---|
+| Figma | Anotar la intención: encabezados y orden del foco con [Include](https://github.com/eBay/figma-include-accessibility-annotations), un plugin de eBay, y lo demás en una capa de texto |
+| [Storybook](https://storybook.js.org) | Dar a cada variante del componente, o *story*, una dirección que se puede abrir |
+| [Playwright](https://playwright.dev) | Manejar el navegador: abrir la story, leer el árbol y probar el teclado |
+| axe-core | Ver qué detecta axe en la misma story, también con el diálogo abierto |
+| TypeScript | Leer la intención, capturar la realidad y compararlas. Node 26 lo ejecuta sin compilar |
+| [MCP](https://modelcontextprotocol.io) | Conectar Claude con ese programa, para que lea la intención, lea la realidad y compare |
+| [Claude Code](https://claude.com/claude-code) | Escribir el informe con una *skill*, un archivo de instrucciones para esa tarea |
+| Orca y NVDA | Escuchar los componentes con un lector de pantalla |
+
+El banco de pruebas es [SDS](https://github.com/figma/sds) (Simple Design System), un sistema de diseño de ejemplo que publica Figma. Está hecho con React y React Aria, que ya resuelve bien buena parte del teclado y del foco.
+
+## Qué decide el código y qué decide Claude
+
+La norma es que **lo que se puede comprobar con código, lo comprueba el código**. Si Escape cierra o no el diálogo lo dice el navegador, no una opinión.
+
+Claude entra cuando hay que entender un texto. Por ejemplo, la intención pide un botón visible que cierre el diálogo sin hacer el reembolso. El programa ve que lo cierran la X, «Refund» y «Cancel», pero para saber cuál hace el reembolso hay que leerlos.
+
+Cada resultado lleva una letra: **D**, de determinista, si lo decide el código, y **J**, de juicio, si lo decide Claude. Sus instrucciones le prohíben borrar o invertir un resultado del código. Así se sabe si un fallo sale de una prueba o de una interpretación.
+
+## Un ejemplo con un diálogo
+
+Este diálogo es de SDS, sin modificar:
+
+<Picture src={dialogImage} formats={['avif', 'webp']} alt="Diálogo de SDS abierto. Arriba a la derecha, una X para cerrarlo. Debajo, el título «Open Dialog», un texto sobre el reembolso, el campo «Amount» y los botones «Refund» y «Cancel»." />
+
+La intención la anoté yo, no los autores de SDS, así que una diferencia no siempre es un error suyo. Parte del resultado:
+
+| Lo que pedí | Lo que hay |
+|---|---|
+| Escape lo cierra | Sí |
+| El foco no se sale del diálogo | Sí |
+| Al cerrarlo, el foco vuelve al botón que lo abrió | Sí |
+| Se llama «Refund» | Se llama «Open Dialog» |
+| La X es lo último al tabular | Es lo primero |
+| Su nombre sale del título | Sale del botón que lo abre |
+
+Las dos primeras diferencias son **con mi anotación**: SDS hace lo que escribieron sus autores. La tercera sí es **de SDS**: su código marca el título para que dé nombre al diálogo, pero no llega a enlazarse y el nombre sale del botón.
+
+Parece correcto, porque el botón y el título dicen lo mismo, y axe lo da por bueno. Pero es casualidad: si el botón dijera «Menu», el diálogo se llamaría «Menu». Ese tipo de diferencia es el que busca el proyecto.
+
+El diálogo está en [el Storybook público de SDS](https://figma.github.io/sds/storybook/?path=/story/sds-primitives-dialog--story-dialog). En su repositorio he abierto tres issues, con causa y propuesta de arreglo: [el nombre del diálogo](https://github.com/figma/sds/issues/66), [el clic fuera](https://github.com/figma/sds/issues/67) y [el foco en el panel de pestañas](https://github.com/figma/sds/issues/68).
+
+## ¿Detecta lo que no conoce?
+
+Para medirlo, se pusieron cuatro fallos nuevos en una copia de SDS. La sesión de Claude que hacía el informe no sabía cuáles eran.
+
+Encontró **tres de los cuatro**. El que se le escapó era un botón que no mostraba el foco: ni el programa ni axe lo miraban. Ahora el programa compara cada parada del tabulador con foco y sin él, y ya lo detecta.
+
+## Hasta dónde llega
+
+- **No sustituye a axe.** La comparación no mira el contraste, por ejemplo, y axe sí.
+- **No sustituye a un lector de pantalla.** El árbol de accesibilidad dice qué se expone, no qué se oye.
+- **Sin intención anotada no compara nada.** De momento la tienen cuatro: botón, diálogo, campo de texto y pestañas.
+- **Solo React y Chromium,** y componente a componente. Ni páginas enteras ni integración continua.
+
+## Cómo probarlo
+
+Para repetir la comparación solo necesitas Node 26. No hace falta Figma, porque la intención exportada está en el repositorio, ni Claude, que solo hace el informe. Tampoco instalar SDS: el programa puede leer su Storybook público. Lo he probado en Linux:
+
+```bash
+git clone https://github.com/ivanalbizu/a11y-intent-diff.git
+cd a11y-intent-diff
+npm ci
+npx playwright install --only-shell chromium
+export STORYBOOK_URL=https://figma.github.io/sds/storybook
+npm run compare -- dialog
+```
+
+La respuesta empieza así, y después detalla cada fallo: lo esperado, lo real y la evidencia.
+
+```
+Dialog · 3 stories: story-dialog, story-dialog-controlled, story-dialog-body-bleed
+17 resultados: 6 fallan · 1 de juicio · 1 sin datos · 9 cumplen · 0 no aplican
+```
+
+De los seis que fallan, dos son de SDS (de dónde sale el nombre y el clic fuera) y cuatro son diferencias con mi anotación. Si SDS cambia, las cifras cambiarán: el [README](https://github.com/ivanalbizu/a11y-intent-diff#readme) explica cómo repetirlo con la versión que he usado.
+
+Cambia `dialog` por `tabs` o `input-field` para ver otros componentes, o `compare` por `axe` para ver qué detecta axe.
+
+Me quedo con una idea que vale sin el proyecto: una regla automática dice si algo está. Para saber si es lo que se quería, antes alguien tiene que haberlo escrito.

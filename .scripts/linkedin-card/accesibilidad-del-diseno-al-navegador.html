@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      /*FONTS*/
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      html, body {
+        width: 1200px;
+        height: 1200px;
+        overflow: hidden;
+      }
+
+      body {
+        font-family: "Atkinson", system-ui, sans-serif;
+        color: #e6edf3;
+        background:
+          linear-gradient(135deg, #0d1117 0%, #161b22 50%, #0d1117 100%);
+        position: relative;
+      }
+
+      .grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, #30363d 1px, transparent 1px),
+          linear-gradient(to bottom, #30363d 1px, transparent 1px);
+        background-size: 60px 60px;
+        opacity: 0.35;
+      }
+
+      .glow {
+        position: absolute;
+        width: 700px;
+        height: 700px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(162, 0, 0, 0.28) 0%, transparent 68%);
+        top: -220px;
+        right: -180px;
+      }
+
+      .wrap {
+        position: relative;
+        height: 100%;
+        padding: 76px 72px 64px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* ---------- Cabecera ---------- */
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-family: "AtkinsonMono", ui-monospace, monospace;
+        font-size: 32px;
+        color: #c9d1d9;
+      }
+      .eyebrow::before {
+        content: "";
+        width: 60px;
+        height: 6px;
+        border-radius: 3px;
+        background: linear-gradient(90deg, #a20000, #cc2222);
+      }
+
+      h1 {
+        margin-top: 34px;
+        font-size: 84px;
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: -0.015em;
+      }
+
+      .lede {
+        margin-top: 34px;
+        font-size: 39px;
+        line-height: 1.38;
+        color: #c9d1d9;
+      }
+
+      /* ---------- Diseño ≠ Navegador, como en la cabecera de la entrada ---------- */
+      .panels {
+        margin-top: auto;
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+      }
+      .panel { width: 492px; }
+      .panel h2 {
+        margin-bottom: 20px;
+        font-size: 40px;
+        text-align: center;
+      }
+      .box {
+        position: relative;
+        height: 320px;
+        padding: 124px 40px 0;
+        border-radius: 22px;
+        background: #fff;
+        color: #1e1e1e;
+      }
+      .box small {
+        display: block;
+        font-family: "AtkinsonMono", ui-monospace, monospace;
+        font-size: 34px;
+        line-height: 1;
+        color: #595959;
+      }
+      .box b {
+        display: block;
+        margin-top: 18px;
+        font-size: 66px;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+      .design .box { border: 5px dashed #a20000; padding: 119px 35px 0; }
+      .design .box::before {
+        content: "";
+        position: absolute;
+        top: -34px;
+        left: -34px;
+        width: 60px;
+        height: 60px;
+        border: 5px solid #ff8a8a;
+        border-radius: 50% 50% 50% 0;
+        background: #a20000;
+      }
+      .browser .box { overflow: hidden; }
+      .browser .box::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: 62px;
+        background:
+          radial-gradient(circle at 40px 31px, #767676 9px, transparent 10px),
+          radial-gradient(circle at 72px 31px, #767676 9px, transparent 10px),
+          radial-gradient(circle at 104px 31px, #767676 9px, transparent 10px),
+          #d9d9d9;
+      }
+      .neq {
+        position: absolute;
+        left: 50%;
+        bottom: 98px;
+        width: 124px;
+        height: 124px;
+        transform: translateX(-50%);
+      }
+
+      /* ---------- Pie ---------- */
+      footer {
+        margin-top: 56px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .chip {
+        padding: 12px 26px;
+        border-radius: 999px;
+        font-size: 25px;
+        font-weight: 700;
+        color: #fff;
+      }
+      .chip.figma { background: #a20000; }
+      .chip.playwright { background: #1a7f37; }
+      .chip.mcp { background: #6e40c9; }
+
+      .site {
+        margin-left: auto;
+        font-size: 30px;
+        font-weight: 700;
+        color: #c9d1d9;
+      }
+      .site span { color: #ff8a8a; }
+    </style>
+  </head>
+  <body>
+    <div class="grid"></div>
+    <div class="glow"></div>
+
+    <div class="wrap">
+      <div class="eyebrow">a11y-intent-diff</div>
+
+      <h1>¿Llega al navegador la accesibilidad que pide el diseño?</h1>
+
+      <p class="lede">
+        Compara lo que se anota en Figma con lo que el componente expone en un navegador real.
+      </p>
+
+      <div class="panels">
+        <div class="panel design">
+          <h2>Diseño</h2>
+          <div class="box"><small>nombre</small><b>Refund</b></div>
+        </div>
+        <div class="panel browser">
+          <h2>Navegador</h2>
+          <div class="box"><small>nombre</small><b>Open Dialog</b></div>
+        </div>
+        <svg class="neq" viewBox="548 169 104 104">
+          <circle cx="600" cy="221" r="48" fill="#a20000" stroke="#ff8a8a" stroke-width="4" />
+          <path d="M578 211h44M578 231h44M614 195l-28 52" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <footer>
+        <div class="chip figma">Figma</div>
+        <div class="chip playwright">Playwright</div>
+        <div class="chip mcp">MCP</div>
+        <div class="site">ivanalbizu<span>.eu</span></div>
+      </footer>
+    </div>
+  </body>
+</html>
